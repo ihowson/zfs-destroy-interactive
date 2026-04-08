@@ -40,28 +40,28 @@ def main():
             text=True,
             check=True
         )
-        # Parse output: skip header, extract snapshot names
+        # Parse output: skip header, extract snapshot names and used space
         lines = result.stdout.strip().split('\n')
-        snapshots = [line.split()[0] for line in lines[1:] if line.strip()]
+        snapshot_info = [(line.split()[0], line.split()[1]) for line in lines[1:] if line.strip()]
     except subprocess.CalledProcessError as e:
         print(f"Error listing snapshots for '{dataset}': {e}", file=sys.stderr)
         sys.exit(1)
 
-    if not snapshots:
+    if not snapshot_info:
         print(f"No snapshots found in dataset '{dataset}'.")
         return
 
-    print(f"Found {len(snapshots)} snapshot(s) in '{dataset}':")
-    for snap in snapshots:
-        print(f"  {snap}")
+    print(f"Found {len(snapshot_info)} snapshot(s) in '{dataset}':")
+    for snap, size in snapshot_info:
+        print(f"  {snap} ({size})")
 
     # Interactive destruction
     destroyed_count = 0
     skipped_count = 0
-    for snap in snapshots:
+    for snap, size in snapshot_info:
         while True:
             try:
-                response = input(f"\nDestroy snapshot '{snap}'? [y/n]: ").strip().lower()
+                response = input(f"\nDestroy snapshot '{snap}' (size: {size})? [y/n]: ").strip().lower()
             except KeyboardInterrupt:
                 print("\nOperation cancelled by user.")
                 sys.exit(0)
